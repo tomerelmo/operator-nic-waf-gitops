@@ -1,0 +1,9 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: cs-certified-operator-index-v4-20
+  namespace: openshift-marketplace
+spec:
+  image: default-route-openshift-image-registry.apps.ocp.f5-udf.com/redhat/certified-operator-index:v4.20
+  sourceType: grpc
+status: {}

@@ -1,0 +1,17 @@
+---
+apiVersion: config.openshift.io/v1
+kind: ImageDigestMirrorSet
+metadata:
+  name: idms-operator-0
+spec:
+  imageDigestMirrors:
+  - mirrors:
+    - default-route-openshift-image-registry.apps.ocp.f5-udf.com/brancz
+    source: quay.io/brancz
+  - mirrors:
+    - default-route-openshift-image-registry.apps.ocp.f5-udf.com/nginx
+    source: quay.io/nginx
+  - mirrors:
+    - default-route-openshift-image-registry.apps.ocp.f5-udf.com/nginx
+    source: registry.connect.redhat.com/nginx
+status: {}
