@@ -1,0 +1,12 @@
+apiVersion: config.openshift.io/v1
+kind: ImageDigestMirrorSet
+metadata:
+  name: nginx-ingress-mirror
+spec:
+  imageDigestMirrors:
+    - source: quay.io/nginx/nginx-ingress-operator
+      mirrors:
+        - default-route-openshift-image-registry.apps.ocp.f5-udf.com/registry-images/nginx-ingress-operator
+    - source: quay.io/brancz/kube-rbac-proxy
+      mirrors:
+        - default-route-openshift-image-registry.apps.ocp.f5-udf.com/registry-images/kube-rbac-proxy

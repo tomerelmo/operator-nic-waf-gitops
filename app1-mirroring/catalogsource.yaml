@@ -1,0 +1,13 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: nginx-ingress-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: Standalone NGINX Ingress Catalog
+  publisher: Custom Lab Admin
+  sourceType: grpc
+  image: image-registry.openshift-image-registry.svc:5000/registry-images/nginx-catalog:v3.8.0
+  updateStrategy:
+    registryPoll:
+      interval: 45m
