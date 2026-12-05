@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: policy-server
+  namespace: nginx-ingress
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: policy-server
+  template:
+    metadata:
+      labels:
+        app: policy-server
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: bundle-volume
+          mountPath: /usr/share/nginx/html/bundle.tgz
+          subPath: bundle.tgz
+      volumes:
+      - name: bundle-volume
+        configMap:
+          name: waf-bundle
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: policy-server-svc
+  namespace: nginx-ingress
+spec:
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+  selector:
+    app: policy-server
