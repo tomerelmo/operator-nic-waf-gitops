@@ -38,7 +38,6 @@ spec:
         port: 443
         instanceGroup: "ocp-production"
 
-    # FIXED: Image properties split into repository and tag objects
     appprotect:
       enable: true
       enforcer:
@@ -59,4 +58,5 @@ spec:
     config:
       entries:
         log-format-escaping: "json"
-        log-format: '{"time_local":"$time_local","remote_addr":"$remote_addr","request":"$request","status":"$status","body_bytes_sent":"$body_bytes_sent","request_time":"$request_time","http_referrer":"$http_referer","http_user_agent":"$http_user_agent","waf_status":"$app_protect_waf_status"}'
+        # FIXED: Removed the unknown app_protect_waf_status variable
+        log-format: '{"time_local":"$time_local","remote_addr":"$remote_addr","request":"$request","status":"$status","body_bytes_sent":"$body_bytes_sent","request_time":"$request_time","http_referrer":"$http_referer","http_user_agent":"$http_user_agent"}'
