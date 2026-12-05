@@ -20,3 +20,13 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:
+    - group: config.openshift.io
+      kind: ImageDigestMirrorSet
+      jsonPointers:
+        - /status
+    - group: config.openshift.io
+      kind: ImageTagMirrorSet
+      jsonPointers:
+        - /status
