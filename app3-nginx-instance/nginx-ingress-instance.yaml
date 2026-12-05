@@ -15,10 +15,10 @@ spec:
 
     image:
       repository: image-registry.openshift-image-registry.svc:5000/registry-images/nginx-plus-ingress
-      tag: "5.7.0"
+      tag: 5.7.0
       pullPolicy: IfNotPresent
 
-    # Using NodePort instead of MetalLB
+    # ----- REMOVED METALLB: USING NODEPORT INSTEAD -----
     service:
       create: true
       type: NodePort
@@ -40,13 +40,13 @@ spec:
         port: 443
         instanceGroup: "ocp-production"
 
-    # App Protect WAF v5 locked to 5.16.0
+    # App Protect WAF v5
     appprotect:
       enable: true
       enforcer:
-        image: image-registry.openshift-image-registry.svc:5000/registry-images/waf-enforcer:5.16.0
+        image: image-registry.openshift-image-registry.svc:5000/registry-images/waf-enforcer:<INSERT_TAG_HERE>
       configManager:
-        image: image-registry.openshift-image-registry.svc:5000/registry-images/waf-config-mgr:5.16.0
+        image: image-registry.openshift-image-registry.svc:5000/registry-images/waf-config-mgr:<INSERT_TAG_HERE>
 
     enableCustomResources: true
     enableSnippets: true
