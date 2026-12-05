@@ -1,3 +1,4 @@
+cat <<'EOF' > app0-prerequisites/vault/vault-deployment.yaml
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -36,6 +37,12 @@ spec:
           env:
             - name: VAULT_ADDR
               value: "http://127.0.0.1:8200"
+            - name: SKIP_SETCAP
+              value: "true"
+          securityContext:
+            capabilities:
+              add:
+                - IPC_LOCK
           readinessProbe:
             httpGet:
               path: /v1/sys/health
@@ -67,4 +74,5 @@ spec:
     name: vault
   port:
     targetPort: http
+EOF
 
