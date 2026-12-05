@@ -1,0 +1,104 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vector-config
+  namespace: loki
+data:
+  vector.yaml: |
+    sources:
+      nginx_waf_syslog:
+        type: socket
+        address: 0.0.0.0:5140
+        mode: tcp
+    sinks:
+      loki_sink:
+        type: loki
+        inputs:
+          - nginx_waf_syslog
+        endpoint: http://loki.loki.svc.cluster.local:3100
+        encoding:
+          codec: json
+        labels:
+          job: "nginx-app-protect-waf"
+          env: "ocp-lab"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loki
+  namespace: loki
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loki
+  template:
+    metadata:
+      labels:
+        app: loki
+    spec:
+      containers:
+        - name: loki
+          image: image-registry.openshift-image-registry.svc:5000/registry-images/loki:3.1.0
+          args: ["-config.file=/etc/loki/local-config.yaml"]
+          ports:
+            - containerPort: 3100
+              name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: loki
+  namespace: loki
+spec:
+  selector:
+    app: loki
+  ports:
+    - name: http
+      port: 3100
+      targetPort: 3100
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vector-waf-collector
+  namespace: loki
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vector-waf-collector
+  template:
+    metadata:
+      labels:
+        app: vector-waf-collector
+    spec:
+      containers:
+        - name: vector
+          image: image-registry.openshift-image-registry.svc:5000/registry-images/vector:0.40.0-alpine
+          args: ["--config", "/etc/vector/vector.yaml"]
+          ports:
+            - containerPort: 5140
+              name: syslog-tcp
+          volumeMounts:
+            - name: config
+              mountPath: /etc/vector
+      volumes:
+        - name: config
+          configMap:
+            name: vector-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vector-waf-syslog
+  namespace: loki
+spec:
+  selector:
+    app: vector-waf-collector
+  ports:
+    - name: syslog-tcp
+      port: 5140
+      targetPort: 5140
+      protocol: TCP
+

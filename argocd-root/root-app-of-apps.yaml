@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: cluster-bootstrap-app0
+  name: root-app-of-apps
   namespace: openshift-gitops
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: 'https://github.com/tomerelmo/operator-nic-waf-gitops.git'
     targetRevision: HEAD
-    path: app0-prerequisites
+    path: argocd-apps                # Points to the folder containing App0, App1, etc.
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: openshift-gitops
@@ -20,4 +20,3 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-

@@ -2,8 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  - namespaces.yaml
-  - registry-pull-secret.yaml
-  - eso-vault/subscription.yaml
-  - eso-vault/cluster-secret-store.yaml
-  - loki-vector/loki-gateway-config.yaml
+  - namespaces/namespaces.yaml
+  - vault/vault-deployment.yaml
+  - eso/eso-operator-and-store.yaml
+  - loki/loki-and-vector.yaml
+  - keycloak/keycloak.yaml
+
