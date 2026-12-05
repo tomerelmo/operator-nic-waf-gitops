@@ -1,0 +1,60 @@
+apiVersion: charts.nginx.org/v1alpha1
+kind: NginxIngress
+metadata:
+  name: my-nginx-ingress
+  namespace: nginx-ingress
+spec:
+  controller:
+    kind: deployment
+    replicaCount: 2
+    nginxplus: true
+
+    ingressClass:
+      name: nginx
+      setAsDefaultIngress: true
+
+    image:
+      repository: image-registry.openshift-image-registry.svc:5000/registry-images/nginx-plus-ingress
+      tag: "5.7.0"
+      pullPolicy: IfNotPresent
+
+    # Using NodePort instead of MetalLB
+    service:
+      create: true
+      type: NodePort
+      httpPort:
+        enable: true
+        port: 80
+        targetPort: 80
+      httpsPort:
+        enable: true
+        port: 443
+        targetPort: 443
+
+    # License and Minimal NIM Reporting
+    mgmt:
+      licenseTokenSecretName: license-token
+      nim:
+        enable: false
+        host: "nim.mgmt.f5-udf.com"
+        port: 443
+        instanceGroup: "ocp-production"
+
+    # App Protect WAF v5 locked to 5.16.0
+    appprotect:
+      enable: true
+      enforcer:
+        image: image-registry.openshift-image-registry.svc:5000/registry-images/waf-enforcer:5.16.0
+      configManager:
+        image: image-registry.openshift-image-registry.svc:5000/registry-images/waf-config-mgr:5.16.0
+
+    enableCustomResources: true
+    enableSnippets: true
+    reportIngressStatus:
+      enable: true
+      enableLeaderElection: true
+
+    config:
+      entries:
+        log-format-escaping: "json"
+        log-format: '{"time_local":"$time_local","remote_addr":"$remote_addr","request":"$request","status":"$status","body_bytes_sent":"$body_bytes_sent","request_time":"$request_time","http_referrer":"$http_referer","http_user_agent":"$http_user_agent","waf_status":"$app_protect_waf_status"}'
