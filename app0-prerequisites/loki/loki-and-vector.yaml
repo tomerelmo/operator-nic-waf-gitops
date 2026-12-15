@@ -10,40 +10,84 @@ data:
         type: socket
         address: 0.0.0.0:5140
         mode: tcp
+      k8s_stdout_stderr:
+        type: kubernetes_logs
+        # Optionally filter only for nginx-ingress namespace
+        extra_label_selector: "app.kubernetes.io/name=nginx-ingress"
+    transforms:
+      enrich_k8s:
+        type: remap
+        inputs: ["k8s_stdout_stderr"]
+        source: |
+          .namespace = .kubernetes.pod_namespace
+          .pod = .kubernetes.pod_name
+          .container = .kubernetes.container_name
+
     sinks:
-      loki_sink:
-        type: loki
-        inputs:
-          - nginx_waf_syslog
-        endpoint: http://loki.loki.svc.cluster.local:3100
-        encoding:
-          codec: json
-        labels:
-          job: "nginx-app-protect-waf"
-          env: "ocp-lab"
+      loki_k8s:
+      type: loki
+      inputs: ["enrich_k8s"]
+      endpoint: "http://loki:3100"
+      encoding:
+        codec: json
+      labels:
+        namespace: "{{ namespace }}"
+        pod: "{{ pod }}"
+        container: "{{ container }}"
+        job: "kubernetes-containers"
 ---
 apiVersion: apps/v1
-kind: Deployment
+kind: DaemonSet
 metadata:
-  name: loki
+  name: vector-agent
   namespace: loki
 spec:
-  replicas: 1
   selector:
     matchLabels:
-      app: loki
+      app: vector-agent
   template:
     metadata:
       labels:
-        app: loki
+        app: vector-agent
     spec:
+      # Use a dedicated ServiceAccount or 'default'
+      serviceAccountName: default
+
+      # Vector needs to run as root to read the host /var/log/pods files on OpenShift
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+
       containers:
-        - name: loki
-          image: image-registry.openshift-image-registry.svc:5000/registry-images/loki:3.1.0
-          args: ["-config.file=/etc/loki/local-config.yaml"]
+        - name: vector
+          image: image-registry.openshift-image-registry.svc:5000/registry-images/vector:0.40.0-alpine
+          args: ["--config", "/etc/vector/vector.yaml"]
           ports:
-            - containerPort: 3100
-              name: http
+            - containerPort: 5140
+              name: syslog-tcp
+          securityContext:
+            privileged: true  # Mandatory on OpenShift to read hostPath mounts
+          volumeMounts:
+            - name: config
+              mountPath: /etc/vector
+            - name: varlogpods
+              mountPath: /var/log/pods
+              readOnly: true
+            - name: varlibcontainers
+              mountPath: /var/lib/docker/containers
+              readOnly: true
+
+      volumes:
+        - name: config
+          configMap:
+            name: vector-config
+        - name: varlogpods
+          hostPath:
+            path: /var/log/pods
+        - name: varlibcontainers
+          hostPath:
+            path: /var/lib/docker/containers
+
 ---
 apiVersion: v1
 kind: Service
