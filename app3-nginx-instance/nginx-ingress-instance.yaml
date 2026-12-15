@@ -38,12 +38,10 @@ spec:
 
     mgmt:
       licenseTokenSecretName: license-token
-      nim:
-        enable: false
-        host: "nim.mgmt.f5-udf.com"
-        port: 443
-        instanceGroup: "ocp-production"
-
+      usageReport:
+        endpoint: "apigw.nim.svc.cluster.local:443"
+        interval: "1h"
+      sslVerify: false
     appprotect:
       enable: true
       enforcer:
