@@ -1,0 +1,14 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: allow-servicemonitor-creation
+  namespace: loki # Namespace where you are deploying the ServiceMonitor
+subjects:
+  - kind: ServiceAccount
+    name: default # Replace with your deployment's ServiceAccount name (e.g., vector or loki)
+    namespace: loki
+roleRef:
+  kind: ClusterRole
+  name: servicemonitor-creator
+  apiGroup: rbac.authorization.k8s.io
+
