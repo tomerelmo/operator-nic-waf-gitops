@@ -17,7 +17,13 @@ spec:
       repository: image-registry.openshift-image-registry.svc:5000/registry-images/nginx-plus-ingress
       tag: "5.7.0"
       pullPolicy: IfNotPresent
-
+    prometheus:
+      create: true
+      port: 9113
+      service:
+        create: true
+      serviceMonitor:
+        create: true
     service:
       create: true
       type: NodePort
