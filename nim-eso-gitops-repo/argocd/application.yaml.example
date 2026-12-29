@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app5-nim
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/tomerelmo/operator-nic-waf-gitops.git
+    targetRevision: main
+    path: nim-eso-gitops-repo/deploy
+    kustomize: {}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nim-gitops
+  # OpenShift adds a dockercfg reference to the chart's ServiceAccount.
+  ignoreDifferences:
+    - kind: ServiceAccount
+      name: nms
+      namespace: nim-gitops
+      jqPathExpressions:
+        - '.imagePullSecrets[]? | select(.name | startswith("nms-dockercfg-"))'
+        - '.secrets[]? | select(.name | startswith("nms-dockercfg-"))'
+  syncPolicy:
+    syncOptions:
+      - RespectIgnoreDifferences=true

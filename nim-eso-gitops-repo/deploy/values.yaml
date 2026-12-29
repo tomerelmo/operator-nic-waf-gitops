@@ -1,0 +1,44 @@
+# The stock chart requires this value at render time. This marker locks
+# the password; the Secret containing it is removed by Kustomize.
+adminPasswordHash: '!'
+
+fullnameOverride: nms
+
+openshift:
+  enabled: true
+
+imagePullSecrets:
+  - name: regcred
+
+nmsClickhouse:
+  mode: disabled
+
+# Use TLS Secrets provisioned outside Argo CD for stable rendering.
+externalCerts:
+  ca: {enabled: true}
+  core: {enabled: true}
+  dpm: {enabled: true}
+  ingestion: {enabled: true}
+  integrations: {enabled: true}
+  secmon: {enabled: true}
+  apigw: {enabled: true}
+
+apigw:
+  'tlsSecret': nim-apigw-tls
+  image:
+    repository: private-registry.nginx.com/nms/apigw
+core:
+  image:
+    repository: private-registry.nginx.com/nms/core
+dpm:
+  image:
+    repository: private-registry.nginx.com/nms/dpm
+ingestion:
+  image:
+    repository: private-registry.nginx.com/nms/ingestion
+integrations:
+  image:
+    repository: private-registry.nginx.com/nms/integrations
+secmon:
+  image:
+    repository: private-registry.nginx.com/nms/secmon
