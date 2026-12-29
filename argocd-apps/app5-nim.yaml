@@ -9,7 +9,6 @@ spec:
     repoURL: 'https://github.com/tomerelmo/operator-nic-waf-gitops.git'
     targetRevision: HEAD
     path: app5-nim
-    kustomize: {}
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: nim-gitops
