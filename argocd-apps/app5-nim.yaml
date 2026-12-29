@@ -6,14 +6,14 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/tomerelmo/operator-nic-waf-gitops.git
-    targetRevision: main
-    path: nim-eso-gitops-repo/deploy
+    repoURL: 'https://github.com/tomerelmo/operator-nic-waf-gitops.git'
+    targetRevision: HEAD
+    path: app5-nim
     kustomize: {}
   destination:
-    server: https://kubernetes.default.svc
+    server: 'https://kubernetes.default.svc'
     namespace: nim-gitops
-  # OpenShift adds a dockercfg reference to the chart's ServiceAccount.
+  # OpenShift injects its own dockercfg reference into the NIM ServiceAccount.
   ignoreDifferences:
     - kind: ServiceAccount
       name: nms

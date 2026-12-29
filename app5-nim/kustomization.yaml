@@ -12,7 +12,7 @@ helmCharts:
     namespace: nim-gitops
     valuesFile: values.yaml
 
-# ESO owns this Secret. Keep the Deployment's stock reference to it.
+# ESO creates this Secret; preserve the stock gateway's mount reference.
 patches:
   - target:
       version: v1

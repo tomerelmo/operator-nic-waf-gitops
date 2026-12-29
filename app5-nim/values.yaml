@@ -1,5 +1,5 @@
 # The stock chart requires this value at render time. This marker locks
-# the password; the Secret containing it is removed by Kustomize.
+# the password; Kustomize removes the Secret containing it.
 adminPasswordHash: '!'
 
 fullnameOverride: nms
