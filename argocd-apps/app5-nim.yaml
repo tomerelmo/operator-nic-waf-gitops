@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app5-nim
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: >-
+      http://nim-chart-repo.nim-chart-repo.svc:8080
+    chart: nim
+    targetRevision: 2.5.2-eso.1
+    helm:
+      valuesObject:
+        'adminExistingSecret': 'nim-admin-auth'
+        openshift: {enabled: true}
+        imagePullSecrets: [{name: regcred}]
+        nmsClickhouse: {mode: disabled}
+        externalCerts:
+          ca: {enabled: true}
+          core: {enabled: true}
+          dpm: {enabled: true}
+          ingestion: {enabled: true}
+          integrations: {enabled: true}
+          secmon: {enabled: true}
+          apigw: {enabled: true}
+        apigw:
+          'tlsSecret': 'nim-apigw-tls'
+          image: {repository: private-registry.nginx.com/nms/apigw}
+        core:
+          image: {repository: private-registry.nginx.com/nms/core}
+        dpm:
+          image: {repository: private-registry.nginx.com/nms/dpm}
+        ingestion:
+          image: {repository: private-registry.nginx.com/nms/ingestion}
+        integrations:
+          image: {repository: private-registry.nginx.com/nms/integrations}
+        secmon:
+          image: {repository: private-registry.nginx.com/nms/secmon}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nim-gitops
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
