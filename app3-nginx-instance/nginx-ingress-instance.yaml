@@ -43,14 +43,14 @@ spec:
         interval: "1h"
       sslVerify: false
     nginxAgent:
-      enabled: true
-      # Provide the FQDN or IP of your NGINX Instance Manager instance
-      host: "apigw.nim.svc.cluster.local"
-      grpcPort: 443
-      tls:
-        enabled: true
-        # Skip verification if using self-signed certs without CA verification
-        skipVerify: true
+      enable: true                          # <-- 'enable', NOT 'enabled'
+      instanceGroup: "openshift-ingress"     # (Optional) Groups your pods in NIM UI
+      instanceManager:                      # <-- MUST be nested under instanceManager
+        host: "apigw.nim.svc.cluster.local"
+        grpcPort: 443
+        tls:
+          enable: true                      # <-- 'enable', NOT 'enabled'
+          skipVerify: true                  # Set to true since you're using self-signed certs
     appprotect:
       enable: true
       enforcer:
