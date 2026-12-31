@@ -37,7 +37,7 @@ spec:
         targetPort: 443
 
     mgmt:
-      licenseTokenSecretName: license-token
+      licenseTokenSecretName: license-token-31-12-26
       usageReport:
         endpoint: "apigw.nim.svc.cluster.local:443"
         interval: "1h"
