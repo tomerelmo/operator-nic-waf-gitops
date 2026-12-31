@@ -67,7 +67,12 @@ spec:
     reportIngressStatus:
       enable: true
       enableLeaderElection: true
-
+    extraArgs:
+      - "-nginx-agent=true"
+      - "-agent-instance-manager-server-grpcport=443"
+      - "-agent-instance-manager-server-host=apigw.nim.svc.cluster.local"
+      - "-agent-instance-manager-tls-enable=true"
+      - "-agent-instance-manager-tls-skip-verify=true"
     config:
       entries:
         log-format-escaping: "json"
