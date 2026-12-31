@@ -42,6 +42,15 @@ spec:
         endpoint: "apigw.nim.svc.cluster.local:443"
         interval: "1h"
       sslVerify: false
+    nginxAgent:
+      enabled: true
+      # Provide the FQDN or IP of your NGINX Instance Manager instance
+      host: "apigw.nim.svc.cluster.local"
+      grpcPort: 443
+      tls:
+        enabled: true
+        # Skip verification if using self-signed certs without CA verification
+        skipVerify: true
     appprotect:
       enable: true
       enforcer:
